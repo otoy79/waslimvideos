@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WaslimReels — Wawasan Islam</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: {
+                            DEFAULT: '#FF6B00',
+                            light: '#FF8A33',
+                            dark: '#CC5500'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-primary: #09090b;
+            --bg-card: #141418;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --accent: #FF6B00;
+            --accent-light: #FF8A33;
+            --accent-glow: rgba(255, 107, 0, 0.45);
+            --star-gold: #fbbf24;
+            --nav-height: 64px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg-primary);
+            color: #fafafa;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* =========================================================
+           SPLASH / LOADING SCREEN AWAL
+           ========================================================= */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at 50% 42%, #241104 0%, #09090b 72%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #splash-screen.fade-out {
+            opacity: 0;
+            transform: scale(1.05);
+            pointer-events: none;
+        }
+
+        .loader-orbit {
+            position: relative;
+            width: 112px;
+            height: 112px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .orbit-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--accent);
+            border-right-color: var(--accent-light);
+            animation: spin 1.25s linear infinite;
+            box-shadow: 0 0 26px var(--accent-glow);
+        }
+
+        .orbit-ring-inner {
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 138, 51, 0.45);
+            animation: spinReverse 2.3s linear infinite;
+        }
+
+        .wave-bars {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            height: 36px;
+        }
+
+        .wave-bar {
+            width: 5px;
+            height: 12px;
+            border-radius: 99px;
+            background: linear-gradient(180deg, #FF8A33, #FF6B00);
+            box-shadow: 0 0 12px var(--accent-glow);
+            animation: soundWave 0.85s ease-in-out infinite;
+        }
+
+        .wave-bar:nth-child(1) { animation-delay: 0.0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.0s; }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinReverse {
+            to { transform: rotate(-360deg); }
+        }
+
+        @keyframes soundWave {
+            0%, 100% { height: 10px; opacity: 0.5; }
+            50% { height: 34px; opacity: 1; }
+        }
+
+        /* =========================================================
+           PER-VIDEO LOADING OVERLAY (MENGHILANGKAN LAYAR HITAM SAAT SCROLL)
+           ========================================================= */
+        .video-loader-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 12;
+            background: radial-gradient(circle at 50% 48%, #1d1007 0%, #0b0b0e 78%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            opacity: 1;
+            transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .video-loader-overlay.hidden-loader {
+            opacity: 0;
+        }
+
+        .mini-orbit {
+            position: relative;
+            width: 78px;
+            height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mini-orbit-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2.5px solid transparent;
+            border-top-color: var(--accent);
+            border-left-color: var(--accent-light);
+            animation: spin 1.1s linear infinite;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .mini-orbit-inner {
+            position: absolute;
+            inset: 9px;
+            border-radius: 50%;
+            border: 1.5px dashed rgba(255, 138, 51, 0.4);
+            animation: spinReverse 2s linear infinite;
+        }
+
+        .mini-wave-bars {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 24px;
+        }
+
+        .mini-wave-bar {
+            width: 3.5px;
+            height: 8px;
+            border-radius: 99px;
+            background: linear-gradient(180deg, #FF8A33, #FF6B00);
+            animation: miniWave 0.8s ease-in-out infinite;
+        }
+
+        .mini-wave-bar:nth-child(1) { animation-delay: 0.0s; }
+        .mini-wave-bar:nth-child(2) { animation-delay: 0.14s; }
+        .mini-wave-bar:nth-child(3) { animation-delay: 0.28s; }
+        .mini-wave-bar:nth-child(4) { animation-delay: 0.14s; }
+
+        @keyframes miniWave {
+            0%, 100% { height: 7px; opacity: 0.45; }
+            50% { height: 22px; opacity: 1; }
+        }
+
+        /* =========================================================
+           SHELL APLIKASI & FEED SCROLL SNAP
+           ========================================================= */
+        #app-shell {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            height: 100dvh;
+            margin: 0 auto;
+            background: #09090b;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.92);
+        }
+
+        #view-feed {
+            width: 100%;
+            height: calc(100dvh - var(--nav-height));
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            background: #09090b;
+        }
+
+        #view-feed::-webkit-scrollbar {
+            display: none;
+        }
+
+        .video-slide {
+            position: relative;
+            width: 100%;
+            height: calc(100dvh - var(--nav-height));
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            background: #0b0b0e;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-player {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: transparent;
+        }
+
+        .slide-vignette {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.88) 0%,
+                rgba(0, 0, 0, 0.28) 32%,
+                transparent 58%,
+                rgba(0, 0, 0, 0.52) 100%
+            );
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        /* Center Play/Pause Feedback */
+        .center-feedback {
+            position: absolute;
+            z-index: 18;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.58);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            opacity: 0;
+            transform: scale(0.7);
+            transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .center-feedback.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Double-Tap Golden Star Burst */
+        .double-tap-star {
+            position: absolute;
+            z-index: 25;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0);
+            animation: starBurst 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.9));
+        }
+
+        @keyframes starBurst {
+            0% { transform: translate(-50%, -50%) scale(0) rotate(-25deg); opacity: 0; }
+            35% { transform: translate(-50%, -50%) scale(1.25) rotate(8deg); opacity: 1; }
+            70% { transform: translate(-50%, -65%) scale(1.05) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-50%, -95%) scale(0.8) rotate(12deg); opacity: 0; }
+        }
+
+        /* Status Bintang Aktif */
+        .action-btn.starred .action-circle {
+            background: rgba(255, 107, 0, 0.24);
+            border-color: var(--star-gold);
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+        }
+
+        .action-btn.starred svg {
+            fill: var(--star-gold);
+            color: var(--star-gold);
+            animation: popStar 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popStar {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.38) rotate(12deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        /* Progress Bar Scrubber */
+        .video-progress-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 16px;
+            z-index: 25;
+            display: flex;
+            align-items: flex-end;
+            cursor: pointer;
+        }
+
+        .video-progress-track {
+            width: 100%;
+            height: 3.5px;
+            background: rgba(255, 255, 255, 0.22);
+            transition: height 0.15s ease;
+        }
+
+        .video-progress-bar:hover .video-progress-track,
+        .video-progress-bar:active .video-progress-track {
+            height: 6px;
+        }
+
+        .video-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B00, #FF8A33);
+            box-shadow: 0 0 10px #FF6B00;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         SPLASH / LOADING SCREEN AWAL
+         ========================================================= -->
+    <div id="splash-screen">
+        <div class="loader-orbit">
+            <div class="orbit-ring"></div>
+            <div class="orbit-ring-inner"></div>
+            <div class="wave-bars">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+            </div>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-orange-100 to-[#FF6B00] bg-clip-text text-transparent mb-1">
+            WaslimReels
+        </h1>
+        <p class="text-xs font-semibold uppercase tracking-widest text-[#FF8A33] mb-2">
+            Wawasan Islam
+        </p>
+        <p id="splash-status" class="text-xs text-zinc-400 mb-6">Menyiapkan koleksi video...</p>
+        <div class="w-52 h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="splash-bar" class="w-[15%] h-full bg-gradient-to-r from-[#FF6B00] to-[#FF8A33] rounded-full shadow-[0_0_12px_#FF6B00] transition-all duration-300"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 -translate-y-4 z-50 bg-zinc-900/95 border border-[#FF6B00]/50 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-200 whitespace-nowrap">
+        Notifikasi
+    </div>
+
+    <!-- Input Tersembunyi untuk Pilih 1 Folder MP4 Sekaligus di HP -->
+    <input
+        type="file"
+        id="folder-picker-input"
+        webkitdirectory
+        directory
+        multiple
+        accept="video/mp4,.mp4,video/*"
+        class="hidden"
+        onchange="handleFolderSelection(event)"
+    >
+
+    <!-- Input Cadangan (Fallback) Jika Browser Tidak Mendukung webkitdirectory -->
+    <input
+        type="file"
+        id="multi-file-picker-input"
+        multiple
+        accept="video/mp4,.mp4,video/*"
+        class="hidden"
+        onchange="handleFolderSelection(event)"
+    >
+
+    <!-- =========================================================
+         SHELL UTAMA APLIKASI
+         ========================================================= -->
+    <div id="app-shell">
+
+        <!-- Header Floating di Atas Feed -->
+        <header id="feed-top-bar" class="absolute top-0 left-0 right-0 z-30 px-3.5 pt-3.5 pb-3 flex items-center justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent pointer-events-none">
+            <div class="pointer-events-auto flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF6B00] to-[#FF8A33] flex items-center justify-center shrink-0 shadow-lg shadow-[#FF6B00]/30">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                </div>
+                <div class="leading-tight truncate">
+                    <div class="text-sm font-extrabold text-white tracking-tight truncate">WaslimReels</div>
+                    <div class="text-[10px] font-semibold text-[#FF8A33] truncate">Wawasan Islam</div>
+                </div>
+            </div>
+
+            <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
+                <!-- Tombol Pilih Folder MP4 dari HP Sekaligus -->
+                <button onclick="openDeviceFolderPicker()" title="Pilih Folder Video MP4 dari HP" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#FF6B00]/50 bg-[#FF6B00]/20 hover:bg-[#FF6B00]/35 backdrop-blur-md text-orange-100 text-xs font-semibold active:scale-95 transition">
+                    <i data-lucide="folder-open" class="w-3.5 h-3.5 text-[#FF8A33]"></i>
+                    <span>Folder HP</span>
+                </button>
+
+                <!-- Tombol Acak Urutan Video -->
+                <button onclick="reshufflePlaylist()" title="Acak Urutan Video" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-white/15 bg-zinc-900/75 hover:border-[#FF6B00] backdrop-blur-md text-white text-xs font-semibold active:scale-95 transition">
+                    <i data-lucide="shuffle" class="w-3.5 h-3.5 text-[#FF8A33]"></i>
+                    <span>Acak</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW 1: FEED VIDEO VERTIKAL -->
+        <main id="view-feed"></main>
+
+        <!-- VIEW 2: PROFIL & VIDEO YANG DITANDAI BINTANG -->
+        <section id="view-profile" class="hidden w-full h-[calc(100dvh-64px)] overflow-y-auto bg-[#09090b] px-4 pt-6 pb-8">
+            <div class="flex flex-col items-center text-center pb-5 border-b border-white/10">
+                <div class="w-20 h-20 rounded-full p-[3px] bg-gradient-to-br from-[#FF6B00] to-amber-400 shadow-[0_0_25px_rgba(255,107,0,0.35)] mb-3">
+                    <div id="profile-initial" class="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-2xl font-extrabold text-[#FF8A33]">
+                        W
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 mb-1">
+                    <h2 id="profile-display-name" class="text-lg font-bold text-white">WaslimReels</h2>
+                    <button onclick="openEditNameModal()" class="px-2.5 py-1 rounded-lg bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white text-xs font-medium">
+                        Edit
+                    </button>
+                </div>
+                <p class="text-xs font-medium text-[#FF8A33] mb-4">Wawasan Islam • Koleksi Video</p>
+
+                <!-- Kartu Statistik -->
+                <div class="grid grid-cols-2 gap-3 w-full mb-4">
+                    <div class="bg-zinc-900/90 border border-white/10 rounded-2xl p-3 text-center">
+                        <div id="stat-total" class="text-xl font-extrabold text-[#FF8A33]">0</div>
+                        <div class="text-[11px] text-zinc-400">Total Video Aktif</div>
+                    </div>
+                    <div class="bg-zinc-900/90 border border-white/10 rounded-2xl p-3 text-center">
+                        <div id="stat-starred" class="text-xl font-extrabold text-amber-400">0</div>
+                        <div class="text-[11px] text-zinc-400">Video Dibintangi</div>
+                    </div>
+                </div>
+
+                <!-- Panel Sumber Video (Web & Folder HP Sekaligus) -->
+                <div class="w-full bg-gradient-to-br from-[#FF6B00]/15 to-zinc-900 border border-[#FF6B00]/30 rounded-2xl p-3.5 text-left">
+                    <div class="flex items-center gap-2 text-sm font-bold text-white mb-1">
+                        <i data-lucide="folder-plus" class="w-4 h-4 text-[#FF8A33]"></i>
+                        <span>Muat Video dari Folder HP Sekaligus</span>
+                    </div>
+                    <p id="folder-source-summary" class="text-xs text-zinc-400 leading-relaxed mb-3">
+                        Pilih satu folder di HP untuk membaca seluruh file .mp4 sekaligus dan memutarnya secara acak.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openDeviceFolderPicker()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FF6B00] hover:bg-[#FF8A33] active:scale-95 text-white text-xs font-bold transition shadow-lg shadow-[#FF6B00]/25">
+                            <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                            <span>Pilih Folder MP4</span>
+                        </button>
+                        <button onclick="restoreServerPlaylist()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-semibold border border-white/10 transition">
+                            <i data-lucide="globe" class="w-3.5 h-3.5 text-[#FF8A33]"></i>
+                            <span>Video Web</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Video yang Ditandai Bintang -->
+            <div class="mt-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                        <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+                        <span>Video Ditandai Bintang</span>
+                    </h3>
+                    <span id="starred-count-label" class="text-xs text-zinc-400">0 video</span>
+                </div>
+
+                <div id="starred-grid" class="grid grid-cols-3 gap-1.5"></div>
+
+                <div id="empty-starred" class="hidden text-center py-10 px-4 bg-zinc-900/60 rounded-2xl border border-dashed border-white/10">
+                    <i data-lucide="star" class="w-9 h-9 text-zinc-600 mx-auto mb-2"></i>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        Belum ada video yang ditandai bintang.<br>Ketuk ikon bintang atau ketuk 2x pada layar video!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOTTOM NAVIGATION BAR -->
+        <nav class="absolute bottom-0 left-0 right-0 h-16 bg-zinc-950/95 backdrop-blur-lg border-t border-white/10 grid grid-cols-2 z-40">
+            <button id="nav-feed" onclick="switchTab('feed')" class="flex flex-col items-center justify-center gap-1 text-xs font-semibold text-[#FF8A33] transition">
+                <i data-lucide="play-square" class="w-5 h-5"></i>
+                <span>Beranda</span>
+            </button>
+            <button id="nav-profile" onclick="switchTab('profile')" class="flex flex-col items-center justify-center gap-1 text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span>Profil & Bintang</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal Edit Nama Profil -->
+    <div id="edit-name-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-5">
+        <div class="w-full max-w-xs bg-zinc-900 border border-white/10 rounded-2xl p-5">
+            <h4 class="text-base font-bold text-white mb-3">Ubah Nama Profil</h4>
+            <input type="text" id="input-profile-name" maxlength="24" placeholder="Masukkan nama Anda..." class="w-full px-3.5 py-2.5 rounded-xl border border-white/15 bg-zinc-950 text-white text-sm mb-4 outline-none focus:border-[#FF6B00]">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeEditNameModal()" class="px-3.5 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-semibold">Batal</button>
+                <button onclick="saveProfileName()" class="px-4 py-2 rounded-xl bg-[#FF6B00] text-white text-xs font-bold">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           KONFIGURASI UTAMA WASLIMREELS (WAWASAN ISLAM)
+           ========================================================= */
+        const VIDEO_BASE_URL = 'https://kalendergajah.pages.dev/video/';
+        const STARRED_STORAGE_KEY = 'waslimreels_starred_v1';
+        const LAST_FIRST_VIDEO_KEY = 'waslimreels_last_first_v1';
+        const PROFILE_NAME_KEY = 'waslimreels_profile_name_v1';
+
+        // Daftar cadangan video di server web jika directory index / videos.json tidak tersedia
+        const KNOWN_VIDEO_FILES = [
+            "Wudhu_Pahala_Do'a_setelah_Wudhu.mp4",
+            "1.mp4",
+            "2.mp4",
+            "3.mp4",
+            "4.mp4",
+            "5.mp4"
+        ];
+
+        let serverVideos = [];
+        let activeVideos = [];
+        let playlist = [];
+        let starredItems = new Map(); // Key: unique key/url -> Value: { id, url, title, sourceType }
+        let objectUrlRegistry = []; // Untuk membersihkan Object URL saat memuat folder baru
+        let currentSourceLabel = 'Server Web';
+
+        // Selalu default suara aktif (tidak dibisukan)
+        let isMuted = false;
+        let slideObserver = null;
+        let activeTab = 'feed';
+        let activeVideoElement = null;
+
+        /* =========================================================
+           FORMAT NAMA FILE -> JUDUL BERSIH (HAPUS .MP4 & GANTI '_' JADI SPASI)
+           ========================================================= */
+        function formatFilenameToTitle(rawFilename) {
+            try {
+                let nameOnly = decodeURIComponent(String(rawFilename).split('/').pop().split('?')[0]);
+                nameOnly = nameOnly.replace(/\.mp4$/i, '');
+                const cleaned = nameOnly.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+                return cleaned || 'Wawasan Islam';
+            } catch (_) {
+                return String(rawFilename).replace(/\.mp4$/i, '').replace(/_/g, ' ').trim() || 'Wawasan Islam';
+            }
+        }
+
+        /* =========================================================
+           INISIALISASI APLIKASI
+           ========================================================= */
+        window.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            loadProfileData();
+            loadStarredFromStorage();
+
+            // Aktifkan suara secara otomatis pada sentuhan/klik pertama jika browser menahan audio
+            const unlockAudioOnFirstGesture = () => {
+                if (activeVideoElement && !isMuted && activeVideoElement.muted) {
+                    activeVideoElement.muted = false;
+                    activeVideoElement.volume = 1.0;
+                    activeVideoElement.play().catch(() => {});
+                }
+                window.removeEventListener('touchstart', unlockAudioOnFirstGesture);
+                window.removeEventListener('click', unlockAudioOnFirstGesture);
+            };
+            window.addEventListener('touchstart', unlockAudioOnFirstGesture, { passive: true });
+            window.addEventListener('click', unlockAudioOnFirstGesture, { passive: true });
+
+            await initializeAppFlow();
+        });
+
+        async function initializeAppFlow() {
+            setSplashProgress(25, 'Membaca daftar video Wawasan Islam...');
+
+            serverVideos = await discoverServerVideos();
+            activeVideos = [...serverVideos];
+            currentSourceLabel = 'Server Web';
+
+            setSplashProgress(75, `Mengacak ${activeVideos.length} video...`);
+            playlist = createShuffledPlaylist(activeVideos);
+
+            renderFeed();
+            renderProfile();
+            lucide.createIcons();
+
+            setSplashProgress(100, 'Memutar video dengan suara aktif...');
+
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                if (splash) {
+                    splash.classList.add('fade-out');
+                    setTimeout(() => splash.remove(), 600);
+                }
+            }, 450);
+        }
+
+        function setSplashProgress(percent, statusText) {
+            const bar = document.getElementById('splash-bar');
+            const status = document.getElementById('splash-status');
+            if (bar) bar.style.width = `${percent}%`;
+            if (status && statusText) status.textContent = statusText;
+        }
+
+        /* =========================================================
+           PEMUATAN VIDEO DARI FOLDER WEB (https://kalendergajah.pages.dev/video/)
+           ========================================================= */
+        async function discoverServerVideos() {
+            const foundMap = new Map();
+
+            const registerUrl = (rawPath) => {
+                try {
+                    const fullUrl = new URL(rawPath, VIDEO_BASE_URL).href;
+                    if (!fullUrl.toLowerCase().endsWith('.mp4')) return;
+                    if (!foundMap.has(fullUrl)) {
+                        foundMap.set(fullUrl, {
+                            id: fullUrl,
+                            url: fullUrl,
+                            title: formatFilenameToTitle(fullUrl),
+                            sourceType: 'web'
+                        });
+                    }
+                } catch (_) {}
+            };
+
+            // 1. Coba baca manifest videos.json di folder /video/
+            try {
+                const resJson = await fetch(`${VIDEO_BASE_URL}videos.json`, { cache: 'no-cache' });
+                if (resJson.ok) {
+                    const data = await resJson.json();
+                    if (Array.isArray(data)) {
+                        data.forEach(item => {
+                            const filename = typeof item === 'string' ? item : (item && (item.file || item.url));
+                            if (filename) registerUrl(filename);
+                        });
+                    }
+                }
+            } catch (_) {}
+
+            // 2. Jika belum ada, coba baca directory listing HTML dari folder /video/
+            if (foundMap.size === 0) {
+                try {
+                    const resDir = await fetch(VIDEO_BASE_URL, { cache: 'no-cache' });
+                    if (resDir.ok) {
+                        const htmlText = await resDir.text();
+                        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+                        doc.querySelectorAll('a[href]').forEach(link => {
+                            const href = link.getAttribute('href');
+                            if (href && href.toLowerCase().endsWith('.mp4')) {
+                                registerUrl(href);
+                            }
+                        });
+                    }
+                } catch (_) {}
+            }
+
+            // 3. Verifikasi file cadangan yang tersedia
+            if (foundMap.size === 0) {
+                setSplashProgress(50, 'Memverifikasi video di server...');
+                await Promise.all(
+                    KNOWN_VIDEO_FILES.map(async (filename) => {
+                        const candidate = new URL(encodeURIComponent(filename), VIDEO_BASE_URL).href;
+                        try {
+                            const headRes = await fetch(candidate, { method: 'HEAD' });
+                            const contentType = headRes.headers.get('content-type') || '';
+                            if (headRes.ok && !contentType.includes('text/html')) {
+                                registerUrl(candidate);
+                            }
+                        } catch (_) {}
+                    })
+                );
+            }
+
+            // Fallback akhir agar setidaknya ada video utama Wudhu_Pahala_Do'a_setelah_Wudhu.mp4
+            if (foundMap.size === 0) {
+                registerUrl(encodeURIComponent("Wudhu_Pahala_Do'a_setelah_Wudhu.mp4"));
+            }
+
+            return Array.from(foundMap.values());
+        }
+
+        async function restoreServerPlaylist() {
+            if (serverVideos.length === 0) {
+                serverVideos = await discoverServerVideos();
+            }
+            activeVideos = [...serverVideos];
+            currentSourceLabel = 'Server Web';
+            playlist = createShuffledPlaylist(activeVideos);
+            switchTab('feed');
+            renderFeed();
+            renderProfile();
+            lucide.createIcons();
+            document.getElementById('view-feed').scrollTo({ top: 0, behavior: 'instant' });
+            showToast(`Memuat ${playlist.length} video dari Server Web`);
+        }
+
+        /* =========================================================
+           MEMBACA VIDEO MP4 DARI FOLDER HP SEKALIGUS
+           ========================================================= */
+        function openDeviceFolderPicker() {
+            const folderInput = document.getElementById('folder-picker-input');
+            // Deteksi dukungan webkitdirectory pada browser/HP
+            if ('webkitdirectory' in folderInput) {
+                folderInput.value = '';
+                folderInput.click();
+            } else {
+                const multiInput = document.getElementById('multi-file-picker-input');
+                multiInput.value = '';
+                multiInput.click();
+            }
+        }
+
+        function handleFolderSelection(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            // Filter semua file video / .mp4 sekaligus dari folder yang dipilih
+            const mp4Files = files
+                .filter(file => {
+                    const lowerName = file.name.toLowerCase();
+                    return lowerName.endsWith('.mp4') || file.type === 'video/mp4' || file.type.startsWith('video/');
+                })
+                .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+
+            if (!mp4Files.length) {
+                showToast('Tidak ditemukan file video (.mp4) di folder tersebut');
+                return;
+            }
+
+            // Bersihkan Object URL lama untuk menghemat memori HP
+            revokePreviousObjectUrls();
+
+            // Deteksi nama folder dari webkitRelativePath jika tersedia
+            let folderName = 'Folder HP';
+            const firstRelPath = mp4Files[0].webkitRelativePath || '';
+            if (firstRelPath.includes('/')) {
+                folderName = firstRelPath.split('/')[0] || 'Folder HP';
+            }
+
+            const localVideoList = mp4Files.map((file, idx) => {
+                const blobUrl = URL.createObjectURL(file);
+                objectUrlRegistry.push(blobUrl);
+
+                // Kunci unik berdasarkan nama file + ukuran agar konsisten bila ditandai bintang
+                const uniqueKey = `local::${file.webkitRelativePath || file.name}::${file.size}`;
+
+                return {
+                    id: uniqueKey,
+                    url: blobUrl,
+                    title: formatFilenameToTitle(file.name),
+                    sourceType: 'local',
+                    fileName: file.name,
+                    index: idx
+                };
+            });
+
+            activeVideos = localVideoList;
+            currentSourceLabel = `Folder: ${folderName}`;
+            playlist = createShuffledPlaylist(activeVideos);
+
+            switchTab('feed');
+            renderFeed();
+            renderProfile();
+            lucide.createIcons();
+
+            const feedEl = document.getElementById('view-feed');
+            feedEl.scrollTo({ top: 0, behavior: 'instant' });
+
+            showToast(`${localVideoList.length} video dari "${folderName}" dimuat & diacak!`);
+        }
+
+        function revokePreviousObjectUrls() {
+            objectUrlRegistry.forEach(url => {
+                try {
+                    URL.revokeObjectURL(url);
+                } catch (_) {}
+            });
+            objectUrlRegistry = [];
+        }
+
+        /* =========================================================
+           PENGACAKAN PLAYLIST (FISHER-YATES)
+           ========================================================= */
+        function createShuffledPlaylist(sourceList) {
+            if (!Array.isArray(sourceList) || sourceList.length <= 1) {
+                return Array.isArray(sourceList) ? [...sourceList] : [];
+            }
+
+            const lastFirstId = localStorage.getItem(LAST_FIRST_VIDEO_KEY);
+            const shuffled = [...sourceList];
+
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            // Usahakan video pembuka berbeda dari sesi sebelumnya
+            if (lastFirstId && shuffled[0].id === lastFirstId && shuffled.length > 1) {
+                const swapIdx = 1 + Math.floor(Math.random() * (shuffled.length - 1));
+                [shuffled[0], shuffled[swapIdx]] = [shuffled[swapIdx], shuffled[0]];
+            }
+
+            localStorage.setItem(LAST_FIRST_VIDEO_KEY, shuffled[0].id);
+            return shuffled;
+        }
+
+        function reshufflePlaylist() {
+            if (activeVideos.length === 0) return;
+            playlist = createShuffledPlaylist(activeVideos);
+            renderFeed();
+            lucide.createIcons();
+            document.getElementById('view-feed').scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Urutan video diacak ulang!');
+        }
+
+        /* =========================================================
+           RENDER FEED VIDEO VERTIKAL DENGAN LOADING PER-VIDEO
+           ========================================================= */
+        function renderFeed() {
+            const feedContainer = document.getElementById('view-feed');
+            feedContainer.innerHTML = '';
+
+            if (slideObserver) {
+                slideObserver.disconnect();
+            }
+
+            if (playlist.length === 0) {
+                feedContainer.innerHTML = `
+                    <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-zinc-900 border border-white/10 flex items-center justify-center text-[#FF8A33] mb-4">
+                            <i data-lucide="folder-open" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-1">Belum Ada Video Terdeteksi</h3>
+                        <p class="text-xs text-zinc-400 mb-5 max-w-xs">
+                            Pilih folder berisi file .mp4 dari HP Anda untuk mulai menonton.
+                        </p>
+                        <button onclick="openDeviceFolderPicker()" class="px-4 py-2.5 rounded-xl bg-[#FF6B00] hover:bg-[#FF8A33] text-white text-xs font-bold shadow-lg shadow-[#FF6B00]/25">
+                            Pilih Folder MP4 di HP
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            playlist.forEach((video, index) => {
+                const isStarred = starredItems.has(video.id);
+
+                const slide = document.createElement('article');
+                slide.className = 'video-slide';
+                slide.dataset.videoId = video.id;
+                slide.dataset.index = index;
+
+                slide.innerHTML = `
+                    <!-- Loading Overlay Keren per Video (Menghilangkan Layar Hitam saat Scroll) -->
+                    <div class="video-loader-overlay" id="loader-${index}">
+                        <div class="mini-orbit">
+                            <div class="mini-orbit-ring"></div>
+                            <div class="mini-orbit-inner"></div>
+                            <div class="mini-wave-bars">
+                                <div class="mini-wave-bar"></div>
+                                <div class="mini-wave-bar"></div>
+                                <div class="mini-wave-bar"></div>
+                                <div class="mini-wave-bar"></div>
+                            </div>
+                        </div>
+                        <p class="text-xs font-semibold text-orange-200/95 tracking-wide px-6 text-center line-clamp-1">
+                            ${escapeHtml(video.title)}
+                        </p>
+                        <span class="text-[11px] text-zinc-400">Memuat video...</span>
+                    </div>
+
+                    <video
+                        class="video-player"
+                        src="${video.url}"
+                        playsinline
+                        webkit-playsinline
+                        loop
+                        preload="${index <= 2 ? 'auto' : 'metadata'}"
+                    ></video>
+
+                    <div class="slide-vignette"></div>
+
+                    <!-- Ikon Tengah Play/Pause -->
+                    <div class="center-feedback" id="feedback-${index}">
+                        <i data-lucide="play" class="w-8 h-8 fill-white"></i>
+                    </div>
+
+                    <!-- Kolom Aksi Kanan -->
+                    <div class="right-actions absolute right-3.5 bottom-9 z-20 flex flex-col items-center gap-4">
+                        <!-- Tombol Tandai Bintang -->
+                        <button class="action-btn flex flex-col items-center gap-1 text-white ${isStarred ? 'starred' : ''}" data-star-id="${escapeAttr(video.id)}" onclick="toggleStarById('${encodeURIComponent(video.id)}', event)" aria-label="Tandai Bintang">
+                            <div class="action-circle w-12 h-12 rounded-full bg-zinc-900/70 backdrop-blur-md border border-white/15 flex items-center justify-center transition">
+                                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                            </div>
+                            <span class="star-label text-[11px] font-semibold drop-shadow">${isStarred ? 'Disukai' : 'Bintang'}</span>
+                        </button>
+
+                        <!-- Tombol Suara / Mute -->
+                        <button class="action-btn flex flex-col items-center gap-1 text-white" onclick="toggleMuteAll(event)" aria-label="Kontrol Suara">
+                            <div class="mute-circle action-circle w-12 h-12 rounded-full bg-zinc-900/70 backdrop-blur-md border border-white/15 flex items-center justify-center transition">
+                                ${getMuteIconSvg(isMuted)}
+                            </div>
+                            <span class="mute-label text-[11px] font-semibold drop-shadow">${isMuted ? 'Bisu' : 'Suara'}</span>
+                        </button>
+                    </div>
+
+                    <!-- Informasi Judul Video Kiri Bawah -->
+                    <div class="absolute left-4 right-20 bottom-7 z-20 pointer-events-none">
+                        <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#FF6B00]/25 border border-[#FF6B00]/50 text-orange-200">
+                                #${index + 1} / ${playlist.length}
+                            </span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-zinc-900/80 border border-white/10 text-zinc-300">
+                                ${video.sourceType === 'local' ? 'Folder HP' : 'Wawasan Islam'}
+                            </span>
+                        </div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-white leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                            ${escapeHtml(video.title)}
+                        </h2>
+                    </div>
+
+                    <!-- Progress Scrubber Bar -->
+                    <div class="video-progress-bar" onclick="seekVideo(event, ${index})">
+                        <div class="video-progress-track">
+                            <div class="video-progress-fill" id="progress-${index}"></div>
+                        </div>
+                    </div>
+                `;
+
+                const videoEl = slide.querySelector('video');
+                const loaderEl = slide.querySelector(`#loader-${index}`);
+
+                // Selalu pastikan status mute mengikuti state global (default: false = bersuara)
+                videoEl.muted = isMuted;
+                videoEl.volume = 1.0;
+
+                const showLoader = () => {
+                    if (loaderEl) loaderEl.classList.remove('hidden-loader');
+                };
+                const hideLoader = () => {
+                    if (loaderEl && videoEl.readyState >= 2) {
+                        loaderEl.classList.add('hidden-loader');
+                    }
+                };
+
+                videoEl.addEventListener('loadstart', showLoader);
+                videoEl.addEventListener('waiting', showLoader);
+                videoEl.addEventListener('stalled', showLoader);
+                videoEl.addEventListener('canplay', hideLoader);
+                videoEl.addEventListener('playing', hideLoader);
+                videoEl.addEventListener('loadeddata', hideLoader);
+
+                videoEl.addEventListener('timeupdate', () => {
+                    if (videoEl.duration) {
+                        const pct = (videoEl.currentTime / videoEl.duration) * 100;
+                        const fill = document.getElementById(`progress-${index}`);
+                        if (fill) fill.style.width = `${pct}%`;
+                    }
+                    if (!videoEl.paused && videoEl.readyState >= 2) {
+                        hideLoader();
+                    }
+                });
+
+                // Gesture Single-Tap (Play/Pause) & Double-Tap (Beri Bintang)
+                setupSlideGestures(slide, videoEl, video, index);
+
+                feedContainer.appendChild(slide);
+            });
+
+            setupIntersectionObserver();
+        }
+
+        function setupSlideGestures(slide, videoEl, videoObj, index) {
+            let lastTap = 0;
+            let singleTapTimer = null;
+
+            slide.addEventListener('click', (e) => {
+                if (e.target.closest('.right-actions') || e.target.closest('.video-progress-bar')) {
+                    return;
+                }
+
+                if (!isMuted && videoEl.muted) {
+                    videoEl.muted = false;
+                    videoEl.volume = 1.0;
+                }
+
+                const now = Date.now();
+                const timeDiff = now - lastTap;
+
+                if (timeDiff < 280 && timeDiff > 0) {
+                    clearTimeout(singleTapTimer);
+                    spawnDoubleTapStar(slide, e.clientX, e.clientY);
+                    if (!starredItems.has(videoObj.id)) {
+                        toggleStarById(encodeURIComponent(videoObj.id));
+                    }
+                } else {
+                    singleTapTimer = setTimeout(() => {
+                        togglePlayPause(videoEl, index);
+                    }, 260);
+                }
+
+                lastTap = now;
+            });
+        }
+
+        function togglePlayPause(videoEl, index) {
+            const feedback = document.getElementById(`feedback-${index}`);
+            if (videoEl.paused) {
+                videoEl.muted = isMuted;
+                videoEl.play().catch(() => {});
+                if (feedback) {
+                    feedback.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`;
+                    triggerFeedbackPulse(feedback);
+                }
+            } else {
+                videoEl.pause();
+                if (feedback) {
+                    feedback.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
+                    triggerFeedbackPulse(feedback);
+                }
+            }
+        }
+
+        function triggerFeedbackPulse(el) {
+            el.classList.remove('show');
+            void el.offsetWidth;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 520);
+        }
+
+        function spawnDoubleTapStar(container, clientX, clientY) {
+            const rect = container.getBoundingClientRect();
+            const star = document.createElement('div');
+            star.className = 'double-tap-star';
+            star.style.left = `${clientX - rect.left}px`;
+            star.style.top = `${clientY - rect.top}px`;
+            star.innerHTML = `
+                <svg width="86" height="86" viewBox="0 0 24 24" fill="#fbbf24" stroke="#FF6B00" stroke-width="1.2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+            `;
+            container.appendChild(star);
+            setTimeout(() => star.remove(), 900);
+        }
+
+        function seekVideo(event, index) {
+            event.stopPropagation();
+            const slide = document.querySelector(`.video-slide[data-index="${index}"]`);
+            if (!slide) return;
+            const videoEl = slide.querySelector('video');
+            const rect = event.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+            if (videoEl && videoEl.duration) {
+                videoEl.currentTime = ratio * videoEl.duration;
+            }
+        }
+
+        /* =========================================================
+           INTERSECTION OBSERVER: LANGSUNG PLAY BERSUARA SAAT SCROLL
+           ========================================================= */
+        function setupIntersectionObserver() {
+            const options = {
+                root: document.getElementById('view-feed'),
+                threshold: 0.72
+            };
+
+            slideObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const videoEl = entry.target.querySelector('video');
+                    if (!videoEl) return;
+
+                    if (entry.isIntersecting && activeTab === 'feed') {
+                        activeVideoElement = videoEl;
+                        videoEl.muted = isMuted;
+                        videoEl.volume = 1.0;
+
+                        const playPromise = videoEl.play();
+                        if (playPromise !== undefined) {
+                            playPromise.catch(() => {
+                                // Jika browser menahan autoplay bersuara sebelum interaksi pengguna,
+                                // mulai putar visual lalu langsung nyalakan suara pada ketukan pertama
+                                videoEl.muted = true;
+                                videoEl.play().catch(() => {});
+                            });
+                        }
+
+                        // Preload slide berikutnya agar perpindahan cepat
+                        const nextIdx = parseInt(entry.target.dataset.index, 10) + 1;
+                        const nextSlide = document.querySelector(`.video-slide[data-index="${nextIdx}"]`);
+                        if (nextSlide) {
+                            const nextVid = nextSlide.querySelector('video');
+                            if (nextVid && nextVid.preload !== 'auto') {
+                                nextVid.preload = 'auto';
+                            }
+                        }
+                    } else {
+                        videoEl.pause();
+                    }
+                });
+            }, options);
+
+            document.querySelectorAll('.video-slide').forEach(slide => {
+                slideObserver.observe(slide);
+            });
+        }
+
+        function toggleMuteAll(event) {
+            if (event) event.stopPropagation();
+            isMuted = !isMuted;
+            document.querySelectorAll('.video-player').forEach(v => {
+                v.muted = isMuted;
+                if (!isMuted) v.volume = 1.0;
+            });
+            updateAllMuteButtons();
+            showToast(isMuted ? 'Suara dimatikan' : 'Suara diaktifkan');
+        }
+
+        function updateAllMuteButtons() {
+            document.querySelectorAll('.mute-circle').forEach(el => {
+                el.innerHTML = getMuteIconSvg(isMuted);
+            });
+            document.querySelectorAll('.mute-label').forEach(el => {
+                el.textContent = isMuted ? 'Bisu' : 'Suara';
+            });
+        }
+
+        function getMuteIconSvg(muted) {
+            if (muted) {
+                return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>`;
+            }
+            return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF8A33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>`;
+        }
+
+        /* =========================================================
+           SISTEM TANDA BINTANG (FAVORIT) DI PROFIL
+           ========================================================= */
+        function loadStarredFromStorage() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(STARRED_STORAGE_KEY)) || [];
+                starredItems.clear();
+                raw.forEach(item => {
+                    if (item && item.id) {
+                        starredItems.set(item.id, item);
+                    }
+                });
+            } catch (_) {
+                starredItems.clear();
+            }
+        }
+
+        function saveStarredToStorage() {
+            // Simpan item web (URL permanen) di localStorage
+            const persistable = Array.from(starredItems.values())
+                .filter(item => item.sourceType === 'web');
+            localStorage.setItem(STARRED_STORAGE_KEY, JSON.stringify(persistable));
+        }
+
+        function toggleStarById(encodedId, event) {
+            if (event) event.stopPropagation();
+            const videoId = decodeURIComponent(encodedId);
+
+            const isCurrentlyStarred = starredItems.has(videoId);
+            if (isCurrentlyStarred) {
+                starredItems.delete(videoId);
+                showToast('Dihapus dari daftar bintang');
+            } else {
+                const videoObj = activeVideos.find(v => v.id === videoId) || serverVideos.find(v => v.id === videoId);
+                if (videoObj) {
+                    starredItems.set(videoId, {
+                        id: videoObj.id,
+                        url: videoObj.url,
+                        title: videoObj.title,
+                        sourceType: videoObj.sourceType
+                    });
+                }
+                showToast('Disimpan ke Profil Bintang ⭐');
+            }
+
+            const nowStarred = starredItems.has(videoId);
+            document.querySelectorAll('.action-btn[data-star-id]').forEach(btn => {
+                if (btn.dataset.starId === videoId) {
+                    btn.classList.toggle('starred', nowStarred);
+                    const lbl = btn.querySelector('.star-label');
+                    if (lbl) lbl.textContent = nowStarred ? 'Disukai' : 'Bintang';
+                }
+            });
+
+            saveStarredToStorage();
+            renderProfile();
+        }
+
+        /* =========================================================
+           NAVIGASI TAB & HALAMAN PROFIL
+           ========================================================= */
+        function switchTab(tabName) {
+            activeTab = tabName;
+            const feedView = document.getElementById('view-feed');
+            const profileView = document.getElementById('view-profile');
+            const topBar = document.getElementById('feed-top-bar');
+            const navFeed = document.getElementById('nav-feed');
+            const navProfile = document.getElementById('nav-profile');
+
+            if (tabName === 'feed') {
+                feedView.classList.remove('hidden');
+                topBar.classList.remove('hidden');
+                profileView.classList.add('hidden');
+                navFeed.classList.add('text-[#FF8A33]');
+                navFeed.classList.remove('text-zinc-400');
+                navProfile.classList.remove('text-[#FF8A33]');
+                navProfile.classList.add('text-zinc-400');
+                resumeVisibleFeedVideo();
+            } else {
+                pauseAllFeedVideos();
+                feedView.classList.add('hidden');
+                topBar.classList.add('hidden');
+                profileView.classList.remove('hidden');
+                navProfile.classList.add('text-[#FF8A33]');
+                navProfile.classList.remove('text-zinc-400');
+                navFeed.classList.remove('text-[#FF8A33]');
+                navFeed.classList.add('text-zinc-400');
+                renderProfile();
+            }
+        }
+
+        function pauseAllFeedVideos() {
+            document.querySelectorAll('.video-player').forEach(v => v.pause());
+        }
+
+        function resumeVisibleFeedVideo() {
+            const feed = document.getElementById('view-feed');
+            const slides = document.querySelectorAll('.video-slide');
+            const slideHeight = feed.clientHeight || 1;
+            const activeIndex = Math.round(feed.scrollTop / slideHeight);
+
+            if (slides[activeIndex]) {
+                const v = slides[activeIndex].querySelector('video');
+                if (v) {
+                    v.muted = isMuted;
+                    v.play().catch(() => {});
+                }
+            }
+        }
+
+        function renderProfile() {
+            const starredList = Array.from(starredItems.values());
+
+            document.getElementById('stat-total').textContent = activeVideos.length;
+            document.getElementById('stat-starred').textContent = starredList.length;
+            document.getElementById('starred-count-label').textContent = `${starredList.length} video`;
+            document.getElementById('folder-source-summary').textContent =
+                `Sumber saat ini: ${currentSourceLabel} (${activeVideos.length} video). Pilih satu folder di HP untuk memuat seluruh file .mp4 sekaligus.`;
+
+            const gridEl = document.getElementById('starred-grid');
+            const emptyEl = document.getElementById('empty-starred');
+
+            if (starredList.length === 0) {
+                gridEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            gridEl.innerHTML = starredList.map(video => `
+                <div onclick="jumpToStarredVideo('${encodeURIComponent(video.id)}')" class="relative aspect-[9/15] rounded-xl overflow-hidden bg-zinc-900 border border-white/10 cursor-pointer group">
+                    <video src="${video.url}#t=0.5" muted preload="metadata" class="w-full h-full object-cover pointer-events-none"></video>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent flex flex-col justify-between p-2">
+                        <div class="self-end w-6 h-6 rounded-full bg-black/60 flex items-center justify-center text-amber-400">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                        </div>
+                        <div class="text-[11px] font-bold text-white leading-tight line-clamp-2">
+                            ${escapeHtml(video.title)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function jumpToStarredVideo(encodedId) {
+            const targetId = decodeURIComponent(encodedId);
+            const item = starredItems.get(targetId);
+            if (!item) return;
+
+            // Jika video berasal dari server web tetapi playlist sedang menampilkan folder lokal, kembalikan ke server web dulu
+            const existsInCurrentFeed = Array.from(document.querySelectorAll('.video-slide'))
+                .some(slide => slide.dataset.videoId === targetId);
+
+            if (!existsInCurrentFeed && item.sourceType === 'web') {
+                activeVideos = [...serverVideos];
+                currentSourceLabel = 'Server Web';
+                playlist = createShuffledPlaylist(activeVideos);
+                renderFeed();
+                lucide.createIcons();
+            }
+
+            switchTab('feed');
+            const targetSlide = Array.from(document.querySelectorAll('.video-slide'))
+                .find(slide => slide.dataset.videoId === targetId);
+
+            if (targetSlide) {
+                targetSlide.scrollIntoView({ behavior: 'instant' });
+                const v = targetSlide.querySelector('video');
+                if (v) {
+                    v.muted = isMuted;
+                    v.play().catch(() => {});
+                }
+            } else {
+                showToast('Pilih ulang folder video terkait untuk memutar video ini');
+            }
+        }
+
+        /* =========================================================
+           PROFIL & UTILITAS UI
+           ========================================================= */
+        function loadProfileData() {
+            const savedName = localStorage.getItem(PROFILE_NAME_KEY) || 'WaslimReels';
+            applyProfileName(savedName);
+        }
+
+        function applyProfileName(name) {
+            const clean = name.trim() || 'WaslimReels';
+            document.getElementById('profile-display-name').textContent = clean;
+            document.getElementById('profile-initial').textContent = clean.charAt(0).toUpperCase();
+        }
+
+        function openEditNameModal() {
+            const current = document.getElementById('profile-display-name').textContent;
+            const input = document.getElementById('input-profile-name');
+            input.value = current;
+            const modal = document.getElementById('edit-name-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            input.focus();
+        }
+
+        function closeEditNameModal() {
+            const modal = document.getElementById('edit-name-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveProfileName() {
+            const val = document.getElementById('input-profile-name').value;
+            if (val.trim()) {
+                localStorage.setItem(PROFILE_NAME_KEY, val.trim());
+                applyProfileName(val.trim());
+                showToast('Nama profil diperbarui');
+            }
+            closeEditNameModal();
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 2300);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
