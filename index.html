@@ -193,30 +193,32 @@
 
   <div id="app-shell" class="relative w-full h-[100dvh] sm:w-[420px] sm:h-[94dvh] sm:rounded-[34px] sm:border-[3px] sm:border-amber-500/30 sm:shadow-[0_0_50px_rgba(245,158,11,0.2)] bg-black overflow-hidden flex flex-col">
 
-    <!-- HEADER ATAS MELAYANG -->
-    <header id="top-header" class="absolute top-0 left-0 right-0 z-30 pt-3 pb-6 px-3.5 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-none flex flex-col gap-2">
-      <div class="flex items-center justify-between w-full">
-        <div class="flex items-center gap-2 pointer-events-auto">
-          <div class="w-8 h-8 rounded-xl bg-waslim-gradient p-0.5 flex items-center justify-center shadow-lg shadow-amber-500/30 overflow-hidden">
+    <!-- HEADER ATAS MELAYANG (LEBIH LEGA & PROPORSIONAL) -->
+    <header id="top-header" class="absolute top-0 left-0 right-0 z-30 pt-3.5 pb-6 px-4 bg-gradient-to-b from-black/85 via-black/45 to-transparent pointer-events-none flex flex-col gap-2.5">
+      <div class="flex items-center justify-between w-full gap-2">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2 pointer-events-auto min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-waslim-gradient p-0.5 flex items-center justify-center shadow-lg shadow-amber-500/30 overflow-hidden flex-shrink-0">
             <img src="img/waslam80.png" alt="Logo WaslamReels" class="w-full h-full object-cover rounded-[10px]" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
             <i class="fa-solid fa-mosque text-sm text-stone-950 hidden"></i>
           </div>
-          <div>
-            <h1 class="text-sm font-extrabold tracking-tight leading-none text-waslim-gradient">
+          <div class="min-w-0">
+            <h1 class="text-[13px] font-extrabold tracking-tight leading-none text-waslim-gradient truncate">
               WaslamReels
             </h1>
-            <p class="text-[10px] text-amber-200/80 font-medium tracking-wide">Wawasan Islam</p>
+            <p class="text-[9.5px] text-amber-200/75 font-medium tracking-wide truncate mt-0.5">Wawasan Islam</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 pointer-events-auto">
-          <div class="flex bg-black/60 backdrop-blur-md p-0.5 rounded-full border border-amber-400/30 text-[11px] font-semibold">
+        <!-- Kontrol Kanan (Jarak Lega) -->
+        <div class="flex items-center gap-2 pointer-events-auto flex-shrink-0">
+          <div class="flex bg-black/65 backdrop-blur-md p-0.5 rounded-full border border-amber-400/30 text-[10.5px] font-semibold">
             <button id="pill-online" type="button" onclick="switchFeedSource('online')" class="px-2.5 py-1 rounded-full bg-waslim-gradient text-stone-950 transition-all">
               Kajian
             </button>
             <button id="pill-local" type="button" onclick="switchFeedSource('local')" class="px-2.5 py-1 rounded-full text-amber-100/80 hover:text-white transition-all flex items-center gap-1">
-              <span>Folder HP</span>
-              <span id="local-count-badge" class="hidden bg-amber-500 text-stone-950 text-[10px] px-1.5 rounded-full font-bold">0</span>
+              <span>HP</span>
+              <span id="local-count-badge" class="hidden bg-amber-500 text-stone-950 text-[9px] px-1.5 rounded-full font-bold">0</span>
             </button>
           </div>
 
@@ -225,13 +227,14 @@
             <span>Instal</span>
           </button>
 
-          <button id="global-mute-btn" type="button" onclick="toggleGlobalMute()" title="Aktifkan/Matikan Suara" class="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-amber-400/30 flex items-center justify-center text-amber-300 hover:bg-amber-500/20 active:scale-90 transition">
+          <button id="global-mute-btn" type="button" onclick="toggleGlobalMute()" title="Aktifkan/Matikan Suara" class="w-8 h-8 rounded-full bg-black/65 backdrop-blur-md border border-amber-400/30 flex items-center justify-center text-amber-300 hover:bg-amber-500/20 active:scale-90 transition">
             <i id="global-mute-icon" class="fa-solid fa-volume-xmark text-xs"></i>
           </button>
         </div>
       </div>
 
-      <div class="flex items-center justify-between pointer-events-auto gap-1.5">
+      <!-- Baris Status & Tombol Acak/Sync -->
+      <div class="flex items-center justify-between pointer-events-auto gap-2">
         <div id="source-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-amber-400/25 text-[10px] font-semibold text-amber-200 truncate">
           <span id="source-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse flex-shrink-0"></span>
           <span id="source-status-text" class="truncate">Menyiapkan kajian acak...</span>
@@ -404,9 +407,9 @@
 
     <div id="toast-container" class="pointer-events-none fixed sm:absolute bottom-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[340px] flex flex-col items-center gap-2"></div>
 
-    <!-- BOTTOM SHEET KOMENTAR BERSAMA -->
+    <!-- BOTTOM SHEET KOMENTAR BERSAMA (DENGAN TEXTAREA LEBIH LUAS) -->
     <div id="comment-modal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-xs flex flex-col justify-end" onclick="if(event.target === this) closeCommentModal()">
-      <div class="w-full max-h-[78%] bg-[#18130c] border-t border-amber-500/30 rounded-t-3xl p-4 pb-6 shadow-2xl flex flex-col">
+      <div class="w-full max-h-[82%] bg-[#18130c] border-t border-amber-500/30 rounded-t-3xl p-4 pb-6 shadow-2xl flex flex-col">
         <div class="w-10 h-1 bg-amber-400/30 rounded-full mx-auto mb-3 flex-shrink-0"></div>
 
         <div class="flex items-center justify-between pb-2.5 border-b border-amber-500/20 flex-shrink-0">
@@ -420,7 +423,7 @@
           </button>
         </div>
 
-        <div id="comments-list" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[120px]"></div>
+        <div id="comments-list" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[110px]"></div>
 
         <form id="comment-form" onsubmit="submitCommentForm(event)" class="pt-2.5 border-t border-amber-500/20 flex flex-col gap-2 flex-shrink-0">
           <input
@@ -430,17 +433,20 @@
             placeholder="Nama Anda (opsional, default: Sahabat)"
             class="w-full px-3 py-2 rounded-xl bg-black/60 border border-amber-500/25 text-xs text-white placeholder-amber-100/40 focus:outline-none focus:border-amber-400"
           />
-          <div class="flex items-center gap-2">
-            <input
-              id="comment-text-input"
-              type="text"
-              required
-              maxlength="240"
-              placeholder="Tulis komentar singkat..."
-              class="flex-1 px-3 py-2.5 rounded-xl bg-black/60 border border-amber-500/25 text-xs text-white placeholder-amber-100/40 focus:outline-none focus:border-amber-400"
-            />
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-waslim-gradient text-stone-950 text-xs font-extrabold hover:brightness-110 active:scale-95 transition flex-shrink-0">
-              Kirim
+          <textarea
+            id="comment-text-input"
+            rows="3"
+            required
+            maxlength="500"
+            placeholder="Tulis komentar atau catatan kajian di sini..."
+            onkeydown="if((event.ctrlKey || event.metaKey) && event.key === 'Enter'){ event.preventDefault(); document.getElementById('comment-form').requestSubmit(); }"
+            class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-amber-500/25 text-xs text-white placeholder-amber-100/40 focus:outline-none focus:border-amber-400 resize-none leading-relaxed"
+          ></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] text-amber-100/45">Maks. 500 karakter</span>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-waslim-gradient text-stone-950 text-xs font-extrabold hover:brightness-110 active:scale-95 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-paper-plane text-[11px]"></i>
+              <span>Kirim Komentar</span>
             </button>
           </div>
         </form>
@@ -530,7 +536,7 @@
     // KONFIGURASI WEBSITE, PWA, KOMENTAR BERSAMA & SUMBER JSON
     // =========================================================================
     const WEBSITE_BASE_URL = 'https://otoy79.github.io/waslimvideos/';
-    const COMMENT_API_URL = 'https://script.google.com/macros/s/AKfycbwixMYuN8PfbrZnwm4QEj-qiBfQk_Xil-0uPpkflQhrcnzbrHi3czI6i5ZgQSB-cPYI2w/exec';
+    const COMMENT_API_URL = 'https://script.google.com/macros/s/AKfycbzOM4XuIAog8IL8vJu96Hkgbc7b2jORZcQHGSRLmxpIkcvJRRbANhtaJhBssPTRgdQw/exec';
     const STORAGE_LIKES_KEY = 'waslamreels_liked_videos_v1';
     const STORAGE_COMMENTS_KEY = 'waslamreels_comments_v1';
 
@@ -704,7 +710,7 @@
               <span>@${escapeHtml(item.author || 'Sahabat')}</span>
               <span class="text-amber-100/45 font-normal">${escapeHtml(item.time || '')}</span>
             </div>
-            <p class="text-xs text-white/95 leading-snug break-words">${escapeHtml(item.text)}</p>
+            <p class="text-xs text-white/95 leading-snug break-words whitespace-pre-line">${escapeHtml(item.text)}</p>
           </div>
         `)
         .join('');
@@ -1330,57 +1336,58 @@
 
         <div class="tap-zone absolute inset-0 z-[5]"></div>
 
-        <div class="absolute right-3 bottom-20 z-20 flex flex-col items-center gap-4">
+        <!-- TOMBOL AKSI SAMPING KANAN (JARAK LEBIH RAPAT & RINGKAS) -->
+        <div class="absolute right-2.5 bottom-14 z-20 flex flex-col items-center gap-2.5">
           <button
             type="button"
             onclick="toggleLikeVideo('${escapeJs(videoData.id)}', this)"
-            class="like-btn group flex flex-col items-center gap-1 focus:outline-none"
+            class="like-btn group flex flex-col items-center gap-0.5 focus:outline-none"
             aria-label="Sukai Video"
           >
-            <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border ${isLiked ? 'border-amber-400 bg-amber-500/20' : 'border-white/15'} flex items-center justify-center transition-transform active:scale-75 shadow-lg">
-              <i class="fa-solid fa-heart text-xl transition-colors ${isLiked ? 'text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]' : 'text-white'}"></i>
+            <div class="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border ${isLiked ? 'border-amber-400 bg-amber-500/20' : 'border-white/15'} flex items-center justify-center transition-transform active:scale-75 shadow-md">
+              <i class="fa-solid fa-heart text-lg transition-colors ${isLiked ? 'text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]' : 'text-white'}"></i>
             </div>
-            <span class="like-count text-xs font-bold ${isLiked ? 'text-amber-300' : 'text-white'} drop-shadow">${formatNumber(displayLikes)}</span>
+            <span class="like-count text-[11px] font-bold ${isLiked ? 'text-amber-300' : 'text-white'} drop-shadow">${formatNumber(displayLikes)}</span>
           </button>
 
           <button
             type="button"
             data-vid="${escapeHtml(videoData.id)}"
             onclick="openCommentModal('${escapeJs(videoData.id)}')"
-            class="comment-btn group flex flex-col items-center gap-1 focus:outline-none"
+            class="comment-btn group flex flex-col items-center gap-0.5 focus:outline-none"
             aria-label="Komentar Video"
           >
-            <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:border-amber-400/50 flex items-center justify-center transition-transform active:scale-75 shadow-lg">
-              <i class="fa-solid fa-comment-dots text-xl text-white group-hover:text-amber-300"></i>
+            <div class="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:border-amber-400/50 flex items-center justify-center transition-transform active:scale-75 shadow-md">
+              <i class="fa-solid fa-comment-dots text-lg text-white group-hover:text-amber-300"></i>
             </div>
-            <span class="comment-count text-xs font-semibold text-white drop-shadow">${formatNumber(commentCount)}</span>
+            <span class="comment-count text-[11px] font-semibold text-white drop-shadow">${formatNumber(commentCount)}</span>
           </button>
 
           <button
             type="button"
             onclick="shareVideo('${escapeJs(videoData.id)}')"
-            class="group flex flex-col items-center gap-1 focus:outline-none"
+            class="group flex flex-col items-center gap-0.5 focus:outline-none"
             aria-label="Bagikan Video"
           >
-            <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:border-amber-400/50 flex items-center justify-center transition-transform active:scale-75 shadow-lg">
-              <i class="fa-solid fa-share text-xl text-white group-hover:text-amber-300"></i>
+            <div class="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:border-amber-400/50 flex items-center justify-center transition-transform active:scale-75 shadow-md">
+              <i class="fa-solid fa-share text-lg text-white group-hover:text-amber-300"></i>
             </div>
-            <span class="text-xs font-semibold text-white drop-shadow">Bagikan</span>
+            <span class="text-[11px] font-semibold text-white drop-shadow">Bagikan</span>
           </button>
 
           <button
             type="button"
             onclick="downloadVideo('${escapeJs(videoData.id)}', this)"
-            class="group flex flex-col items-center gap-1 focus:outline-none"
+            class="group flex flex-col items-center gap-0.5 focus:outline-none"
             aria-label="Unduh Video"
           >
-            <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:border-amber-400/50 flex items-center justify-center transition-transform active:scale-75 shadow-lg">
-              <i class="download-icon fa-solid fa-download text-xl text-amber-300"></i>
+            <div class="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:border-amber-400/50 flex items-center justify-center transition-transform active:scale-75 shadow-md">
+              <i class="download-icon fa-solid fa-download text-lg text-amber-300"></i>
             </div>
-            <span class="download-label text-xs font-semibold text-white drop-shadow">Unduh</span>
+            <span class="download-label text-[11px] font-semibold text-white drop-shadow">Unduh</span>
           </button>
 
-          <div class="mt-0.5 w-10 h-10 rounded-full bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-200 p-0.5 spin-disc shadow-md">
+          <div class="mt-0.5 w-9 h-9 rounded-full bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-200 p-0.5 spin-disc shadow-md">
             <div class="w-full h-full rounded-full bg-stone-950 overflow-hidden flex items-center justify-center text-amber-400 text-xs">
               <img src="img/waslam80.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
               <i class="fa-solid fa-kaaba hidden"></i>
@@ -1388,7 +1395,7 @@
           </div>
         </div>
 
-        <div class="absolute left-0 right-16 bottom-4 z-20 px-4 pointer-events-none bg-gradient-to-t from-black/85 via-black/40 to-transparent pt-10 pb-2">
+        <div class="absolute left-0 right-14 bottom-4 z-20 px-4 pointer-events-none bg-gradient-to-t from-black/85 via-black/40 to-transparent pt-10 pb-2">
           <div class="flex items-center gap-2 mb-1.5">
             <span class="px-2 py-0.5 rounded-md bg-waslim-gradient text-stone-950 text-[10px] font-extrabold uppercase tracking-wider">
               ${videoData.isLocal ? 'Folder HP' : videoData.isFallback ? 'WaslamReels' : 'Wawasan Islam'}
@@ -1838,7 +1845,7 @@
       const icon = btnElement ? btnElement.querySelector('.download-icon') : null;
       const label = btnElement ? btnElement.querySelector('.download-label') : null;
 
-      if (icon) icon.className = 'download-icon fa-solid fa-spinner fa-spin text-xl text-amber-400';
+      if (icon) icon.className = 'download-icon fa-solid fa-spinner fa-spin text-lg text-amber-400';
       if (label) label.textContent = 'Proses...';
 
       showToast('Menyiapkan unduhan video...', 'info');
@@ -1875,7 +1882,7 @@
         document.body.removeChild(a);
         showToast('Membuka tautan unduhan video...', 'warning');
       } finally {
-        if (icon) icon.className = 'download-icon fa-solid fa-download text-xl text-amber-300';
+        if (icon) icon.className = 'download-icon fa-solid fa-download text-lg text-amber-300';
         if (label) label.textContent = 'Unduh';
       }
     }
