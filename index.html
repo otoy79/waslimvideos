@@ -4,7 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>WaslamReels - Wawasan Islam</title>
+
+  <!-- META PREVIEW WHATSAPP / OPEN GRAPH -->
+  <meta name="description" content="Kumpulan video kajian & wawasan Islam singkat di WaslamReels." />
+  <meta name="theme-color" content="#F59E0B" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://otoy79.github.io/waslimvideos/" />
+  <meta property="og:title" content="WaslamReels - Wawasan Islam" />
+  <meta property="og:description" content="Tonton & bagikan video kajian dan wawasan Islam singkat langsung di WaslamReels." />
+  <meta property="og:image" content="https://otoy79.github.io/waslimvideos/img/waslam512.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+
+  <!-- TWITTER / X CARD -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="WaslamReels - Wawasan Islam" />
+  <meta name="twitter:description" content="Tonton & bagikan video kajian dan wawasan Islam singkat langsung di WaslamReels." />
+  <meta name="twitter:image" content="https://otoy79.github.io/waslimvideos/img/waslam512.png" />
+
+  <!-- IKON & PWA -->
+  <link id="pwa-manifest-link" rel="manifest" />
   <link rel="icon" type="image/png" href="img/waslam80.png" />
+  <link rel="apple-touch-icon" href="img/waslam512.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WaslamReels" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -195,6 +220,11 @@
             </button>
           </div>
 
+          <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()" title="Instal Aplikasi WaslamReels" class="h-8 px-2.5 rounded-full bg-waslim-gradient text-stone-950 text-[10px] font-extrabold shadow-md shadow-amber-500/30 hover:brightness-105 active:scale-90 transition flex items-center gap-1">
+            <i class="fa-solid fa-download text-[10px]"></i>
+            <span>Instal</span>
+          </button>
+
           <button id="global-mute-btn" type="button" onclick="toggleGlobalMute()" title="Aktifkan/Matikan Suara" class="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-amber-400/30 flex items-center justify-center text-amber-300 hover:bg-amber-500/20 active:scale-90 transition">
             <i id="global-mute-icon" class="fa-solid fa-volume-xmark text-xs"></i>
           </button>
@@ -299,7 +329,6 @@
       <!-- 3. VIEW PROFIL & VIDEO DISUKAI -->
       <section id="view-profile" class="hidden w-full h-full bg-[#120f0a] overflow-y-auto pb-24">
         <div class="relative pt-8 pb-6 px-5 bg-gradient-to-b from-amber-500/25 via-amber-600/10 to-transparent border-b border-amber-500/20 text-center">
-          <!-- FOTO PROFIL MENGGUNAKAN img/waslam512.png -->
           <div class="w-24 h-24 mx-auto rounded-full p-1 bg-waslim-gradient shadow-lg shadow-amber-500/30">
             <div class="w-full h-full rounded-full bg-stone-900 overflow-hidden flex items-center justify-center text-amber-400 text-3xl">
               <img src="img/waslam512.png" alt="Profil WaslamReels" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
@@ -375,6 +404,49 @@
 
     <div id="toast-container" class="pointer-events-none fixed sm:absolute bottom-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[340px] flex flex-col items-center gap-2"></div>
 
+    <!-- BOTTOM SHEET KOMENTAR BERSAMA -->
+    <div id="comment-modal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-xs flex flex-col justify-end" onclick="if(event.target === this) closeCommentModal()">
+      <div class="w-full max-h-[78%] bg-[#18130c] border-t border-amber-500/30 rounded-t-3xl p-4 pb-6 shadow-2xl flex flex-col">
+        <div class="w-10 h-1 bg-amber-400/30 rounded-full mx-auto mb-3 flex-shrink-0"></div>
+
+        <div class="flex items-center justify-between pb-2.5 border-b border-amber-500/20 flex-shrink-0">
+          <div>
+            <h3 id="comment-modal-header" class="text-sm font-extrabold text-amber-300">Komentar (0)</h3>
+            <p id="comment-modal-video-title" class="text-[11px] text-amber-100/65 truncate max-w-[230px]"></p>
+          </div>
+
+          <button type="button" onclick="closeCommentModal()" class="w-8 h-8 rounded-full bg-white/10 text-amber-200 flex items-center justify-center hover:bg-white/20">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <div id="comments-list" class="flex-1 overflow-y-auto py-3 space-y-2.5 min-h-[120px]"></div>
+
+        <form id="comment-form" onsubmit="submitCommentForm(event)" class="pt-2.5 border-t border-amber-500/20 flex flex-col gap-2 flex-shrink-0">
+          <input
+            id="comment-author-input"
+            type="text"
+            maxlength="30"
+            placeholder="Nama Anda (opsional, default: Sahabat)"
+            class="w-full px-3 py-2 rounded-xl bg-black/60 border border-amber-500/25 text-xs text-white placeholder-amber-100/40 focus:outline-none focus:border-amber-400"
+          />
+          <div class="flex items-center gap-2">
+            <input
+              id="comment-text-input"
+              type="text"
+              required
+              maxlength="240"
+              placeholder="Tulis komentar singkat..."
+              class="flex-1 px-3 py-2.5 rounded-xl bg-black/60 border border-amber-500/25 text-xs text-white placeholder-amber-100/40 focus:outline-none focus:border-amber-400"
+            />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-waslim-gradient text-stone-950 text-xs font-extrabold hover:brightness-110 active:scale-95 transition flex-shrink-0">
+              Kirim
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- BOTTOM SHEET SHARE -->
     <div id="share-modal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-xs flex flex-col justify-end" onclick="if(event.target === this) closeShareModal()">
       <div class="w-full bg-[#18130c] border-t border-amber-500/30 rounded-t-3xl p-5 pb-7 shadow-2xl transform transition-transform">
@@ -438,8 +510,8 @@
       <div class="relative flex-1 flex items-center justify-center bg-black">
         <video id="modal-video" class="w-full h-full object-contain" playsinline loop controls></video>
         <div id="modal-spinner" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div class="waslim-loader-ring">
-            <div class="waslim-spinner"></div>
+          <div class="waslam-loader-ring">
+            <div class="waslam-spinner"></div>
             <img src="img/waslam80.png" alt="Logo WaslamReels" class="w-11 h-11 rounded-full object-cover" onerror="this.style.display='none'" />
           </div>
         </div>
@@ -455,9 +527,268 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI WEBSITE & SUMBER JSON
+    // KONFIGURASI WEBSITE, PWA, KOMENTAR BERSAMA & SUMBER JSON
     // =========================================================================
     const WEBSITE_BASE_URL = 'https://otoy79.github.io/waslimvideos/';
+    const COMMENT_API_URL = 'https://script.google.com/macros/s/AKfycby_vsbqBaxijRa6OGCHfTyxCsrueb7rMshLszStbqLpJwDQDHX8XdxCODYZRD4cria0Jw/exec';
+    const STORAGE_LIKES_KEY = 'waslamreels_liked_videos_v1';
+    const STORAGE_COMMENTS_KEY = 'waslamreels_comments_v1';
+
+    let deferredPwaPrompt = null;
+    let activeCommentVideoId = null;
+    let commentsMap = {};
+
+    function setupPwaManifestAndWorker() {
+      try {
+        const manifestObj = {
+          name: 'WaslamReels - Wawasan Islam',
+          short_name: 'WaslamReels',
+          description: 'Kumpulan video kajian & wawasan Islam singkat di WaslamReels.',
+          start_url: '/waslimvideos/',
+          scope: '/waslimvideos/',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0d0b08',
+          theme_color: '#F59E0B',
+          icons: [
+            { src: 'img/waslam80.png', sizes: '80x80', type: 'image/png' },
+            { src: 'img/waslam512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        const swCode = `
+          self.addEventListener('install', event => self.skipWaiting());
+          self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl, { scope: '/waslimvideos/' }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPwaPrompt = null;
+      showToast('WaslamReels berhasil diinstal ke layar utama!', 'success');
+    });
+
+    async function triggerPwaInstall() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        const choice = await deferredPwaPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Menginstal WaslamReels...', 'success');
+        }
+        deferredPwaPrompt = null;
+        return;
+      }
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) {
+        showToast('Di Safari iPhone: ketuk ikon Share lalu "Add to Home Screen".', 'info');
+      } else {
+        showToast('Buka menu browser (⋮) lalu pilih "Instal aplikasi" / "Tambahkan ke layar utama".', 'info');
+      }
+    }
+
+    setupPwaManifestAndWorker();
+
+    // =========================================================================
+    // KOMENTAR BERSAMA SEMUA USER & SINKRON LIKE RINGAN
+    // =========================================================================
+    function loadCommentsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_COMMENTS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') commentsMap = parsed;
+        }
+      } catch (e) {
+        commentsMap = {};
+      }
+    }
+
+    function saveCommentsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_COMMENTS_KEY, JSON.stringify(commentsMap));
+      } catch (e) {}
+    }
+
+    function getCommentKeyForVideo(videoObj) {
+      if (!videoObj) return 'unknown';
+      return videoObj.shareKey || videoObj.id || 'unknown';
+    }
+
+    function getVideoComments(videoObj) {
+      const key = getCommentKeyForVideo(videoObj);
+      return Array.isArray(commentsMap[key]) ? commentsMap[key] : [];
+    }
+
+    async function fetchRemoteComments(videoObj) {
+      const key = getCommentKeyForVideo(videoObj);
+      if (!COMMENT_API_URL) return getVideoComments(videoObj);
+      try {
+        const res = await fetch(`${COMMENT_API_URL}?videoKey=${encodeURIComponent(key)}`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Gagal memuat komentar');
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.comments)) {
+          commentsMap[key] = data.comments;
+          saveCommentsToStorage();
+        }
+      } catch (e) {}
+      return getVideoComments(videoObj);
+    }
+
+    async function openCommentModal(videoId) {
+      const videoObj = findVideoById(videoId);
+      if (!videoObj) return;
+      activeCommentVideoId = videoId;
+
+      document.getElementById('comment-modal-video-title').textContent = videoObj.title;
+      renderCommentsList(videoObj, true);
+      document.getElementById('comment-modal').classList.remove('hidden');
+
+      await fetchRemoteComments(videoObj);
+      if (activeCommentVideoId === videoId) {
+        renderCommentsList(videoObj, false);
+        refreshCommentCountBadge(videoObj.id, getVideoComments(videoObj).length);
+      }
+
+      setTimeout(() => {
+        const input = document.getElementById('comment-text-input');
+        if (input) input.focus();
+      }, 100);
+    }
+
+    function closeCommentModal() {
+      activeCommentVideoId = null;
+      document.getElementById('comment-modal').classList.add('hidden');
+    }
+
+    function renderCommentsList(videoObj, isSyncing = false) {
+      const listEl = document.getElementById('comments-list');
+      const headerEl = document.getElementById('comment-modal-header');
+      const list = getVideoComments(videoObj);
+
+      headerEl.textContent = isSyncing
+        ? `Komentar (${list.length}) • Memuat...`
+        : `Komentar (${list.length})`;
+
+      if (list.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-6 text-xs text-amber-100/55">
+            ${isSyncing ? 'Mengambil komentar terbaru...' : 'Belum ada komentar di video ini. Jadilah yang pertama berkomentar!'}
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = list
+        .map(item => `
+          <div class="p-2.5 rounded-2xl bg-black/50 border border-amber-500/15">
+            <div class="flex items-center justify-between text-[10px] text-amber-300/80 font-bold mb-0.5">
+              <span>@${escapeHtml(item.author || 'Sahabat')}</span>
+              <span class="text-amber-100/45 font-normal">${escapeHtml(item.time || '')}</span>
+            </div>
+            <p class="text-xs text-white/95 leading-snug break-words">${escapeHtml(item.text)}</p>
+          </div>
+        `)
+        .join('');
+    }
+
+    async function submitCommentForm(event) {
+      event.preventDefault();
+      if (!activeCommentVideoId) return;
+      const videoObj = findVideoById(activeCommentVideoId);
+      if (!videoObj) return;
+
+      const authorInput = document.getElementById('comment-author-input');
+      const textInput = document.getElementById('comment-text-input');
+      const text = (textInput.value || '').trim();
+      if (!text) return;
+
+      const author = (authorInput.value || '').trim() || 'Sahabat';
+      const now = new Date();
+      const timeStr =
+        now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) +
+        ' ' +
+        now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+      const key = getCommentKeyForVideo(videoObj);
+      if (!Array.isArray(commentsMap[key])) commentsMap[key] = [];
+
+      const newEntry = { author, text, time: timeStr };
+      commentsMap[key].unshift(newEntry);
+
+      saveCommentsToStorage();
+      textInput.value = '';
+      renderCommentsList(videoObj, false);
+      refreshCommentCountBadge(videoObj.id, commentsMap[key].length);
+
+      if (COMMENT_API_URL) {
+        try {
+          await fetch(COMMENT_API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              type: 'comment',
+              videoKey: key,
+              author,
+              text,
+              time: timeStr
+            })
+          });
+          showToast('Komentar terkirim untuk semua user!', 'success');
+        } catch (e) {
+          showToast('Tersimpan di perangkat (gagal kirim ke server)', 'warning');
+        }
+      }
+    }
+
+    function refreshCommentCountBadge(videoId, count) {
+      document.querySelectorAll(`.comment-btn[data-vid="${CSS.escape(videoId)}"] .comment-count`).forEach(el => {
+        el.textContent = formatNumber(count);
+      });
+    }
+
+    async function syncLikeToSheet(videoObj, isNowLiked) {
+      if (!videoObj || videoObj.isLocal || !COMMENT_API_URL) return;
+      const key = getCommentKeyForVideo(videoObj);
+      const now = new Date();
+      const timeStr =
+        now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) +
+        ' ' +
+        now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+      try {
+        await fetch(COMMENT_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'like',
+            videoKey: key,
+            action: isNowLiked ? 'like' : 'unlike',
+            time: timeStr
+          })
+        });
+      } catch (e) {}
+    }
 
     const JSON_ENDPOINTS = [
       {
@@ -471,8 +802,6 @@
         baseUrl: 'https://cdn.jsdelivr.net/gh/otoy79/waslimvideos@main/video/'
       }
     ];
-
-    const STORAGE_LIKES_KEY = 'waslamreels_liked_videos_v1';
 
     const FALLBACK_VIDEOS = [
       {
@@ -578,6 +907,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       try {
         loadLikedVideosFromStorage();
+        loadCommentsFromStorage();
         updateProfileStats();
       } catch (e) {}
 
@@ -825,9 +1155,6 @@
       });
     }
 
-    // =========================================================================
-    // VIRTUAL FEED ENGINE (SLIDING WINDOW)
-    // =========================================================================
     function renderVirtualFeed(videosList, startIndex = 0) {
       const container = document.getElementById('reels-container');
       activeFeedList = videosList || [];
@@ -956,6 +1283,7 @@
     function hydrateSlideSlot(slide, videoData, index, isCurrent) {
       const isLiked = likedVideos.some(item => item.id === videoData.id || item.url === videoData.url);
       const displayLikes = (videoData.likes || 0) + (isLiked ? 1 : 0);
+      const commentCount = getVideoComments(videoData).length;
 
       slide.innerHTML = `
         <video
@@ -968,7 +1296,6 @@
           preload="${isCurrent ? 'auto' : 'metadata'}"
         ></video>
 
-        <!-- LOADING MEMUAT VIDEO DENGAN LOGO img/waslam80.png -->
         <div class="buffering-overlay absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/50 pointer-events-none transition-opacity duration-200">
           <div class="waslam-loader-ring">
             <div class="waslam-spinner"></div>
@@ -1003,7 +1330,7 @@
 
         <div class="tap-zone absolute inset-0 z-[5]"></div>
 
-        <div class="absolute right-3 bottom-20 z-20 flex flex-col items-center gap-5">
+        <div class="absolute right-3 bottom-20 z-20 flex flex-col items-center gap-4">
           <button
             type="button"
             onclick="toggleLikeVideo('${escapeJs(videoData.id)}', this)"
@@ -1014,6 +1341,19 @@
               <i class="fa-solid fa-heart text-xl transition-colors ${isLiked ? 'text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]' : 'text-white'}"></i>
             </div>
             <span class="like-count text-xs font-bold ${isLiked ? 'text-amber-300' : 'text-white'} drop-shadow">${formatNumber(displayLikes)}</span>
+          </button>
+
+          <button
+            type="button"
+            data-vid="${escapeHtml(videoData.id)}"
+            onclick="openCommentModal('${escapeJs(videoData.id)}')"
+            class="comment-btn group flex flex-col items-center gap-1 focus:outline-none"
+            aria-label="Komentar Video"
+          >
+            <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:border-amber-400/50 flex items-center justify-center transition-transform active:scale-75 shadow-lg">
+              <i class="fa-solid fa-comment-dots text-xl text-white group-hover:text-amber-300"></i>
+            </div>
+            <span class="comment-count text-xs font-semibold text-white drop-shadow">${formatNumber(commentCount)}</span>
           </button>
 
           <button
@@ -1040,7 +1380,7 @@
             <span class="download-label text-xs font-semibold text-white drop-shadow">Unduh</span>
           </button>
 
-          <div class="mt-1 w-10 h-10 rounded-full bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-200 p-0.5 spin-disc shadow-md">
+          <div class="mt-0.5 w-10 h-10 rounded-full bg-gradient-to-tr from-amber-600 via-amber-400 to-yellow-200 p-0.5 spin-disc shadow-md">
             <div class="w-full h-full rounded-full bg-stone-950 overflow-hidden flex items-center justify-center text-amber-400 text-xs">
               <img src="img/waslam80.png" alt="Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
               <i class="fa-solid fa-kaaba hidden"></i>
@@ -1324,6 +1664,7 @@
       }
 
       saveLikedVideosToStorage();
+      syncLikeToSheet(videoObj, isNowLiked);
     }
 
     function renderLikedVideosGrid() {
@@ -1400,9 +1741,6 @@
       modal.classList.add('hidden');
     }
 
-    // =========================================================================
-    // SHARE KE WEBSITE LANGSUNG (https://otoy79.github.io/waslimvideos/)
-    // =========================================================================
     function buildWebsiteShareUrl(videoObj) {
       if (!videoObj || videoObj.isLocal) return WEBSITE_BASE_URL;
       const key = videoObj.shareKey || (videoObj.url ? videoObj.url.split('/').pop().split('?')[0] : '');
